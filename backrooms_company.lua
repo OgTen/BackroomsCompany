@@ -75,6 +75,8 @@ local tracker = {
     entityIdCounter = 0,
     lastEntityScanTime = 0,
     hasNotifiedInitialEntities = false,
+    showItemDots = true,
+    showEntityBoxes = true,
 }
 
 local function IsValidTarget(obj)
@@ -558,8 +560,12 @@ local function UpdateItems(camPos, showLabels, showDistance)
                     local s, on = WorldToScreen(pos)
                     
                     if on then
-                        dot.Position = s
-                        dot.Visible = true
+                        if tracker.showItemDots then
+                            dot.Position = s
+                            dot.Visible = true
+                        else
+                            dot.Visible = false
+                        end
                         
                         if label then
                             local dist = (pos - camPos).Magnitude
@@ -623,9 +629,14 @@ local function UpdateEntities(camPos, showLabels, showDistance)
             
             if bbox.valid then
                 local padding = CONFIG.ENTITY_BOX_PADDING
-                box.Position = Vector2.new(bbox.minX - padding, bbox.minY - padding)
-                box.Size = Vector2.new((bbox.maxX - bbox.minX) + padding * 2, (bbox.maxY - bbox.minY) + padding * 2)
-                box.Visible = true
+                
+                if tracker.showEntityBoxes then
+                    box.Position = Vector2.new(bbox.minX - padding, bbox.minY - padding)
+                    box.Size = Vector2.new((bbox.maxX - bbox.minX) + padding * 2, (bbox.maxY - bbox.minY) + padding * 2)
+                    box.Visible = true
+                else
+                    box.Visible = false
+                end
                 
                 if label and showLabels then
                     local centerPos = cache.center
@@ -655,9 +666,13 @@ local function UpdateEntities(camPos, showLabels, showDistance)
                 if pos then
                     local s, on = WorldToScreen(pos)
                     if on then
-                        box.Position = s - Vector2.new(30, 30)
-                        box.Size = Vector2.new(60, 60)
-                        box.Visible = true
+                        if tracker.showEntityBoxes then
+                            box.Position = s - Vector2.new(30, 30)
+                            box.Size = Vector2.new(60, 60)
+                            box.Visible = true
+                        else
+                            box.Visible = false
+                        end
                         
                         if label and showLabels then
                             local dist = (pos - camPos).Magnitude
@@ -713,6 +728,8 @@ UI.SetValue("tracker_item_enabled", false)
 UI.SetValue("tracker_entity_enabled", false)
 UI.SetValue("tracker_show_labels", true)
 UI.SetValue("tracker_show_distance", true)
+UI.SetValue("tracker_show_item_dots", true)
+UI.SetValue("tracker_show_entity_boxes", true)
 
 UI.AddTab("Backrooms Company", function(tab)
     local itemSection = tab:Section("Items", "Left")
@@ -748,6 +765,14 @@ UI.AddTab("Backrooms Company", function(tab)
     
     settingsSection:Toggle("tracker_show_labels", "Show Labels", true)
     settingsSection:Toggle("tracker_show_distance", "Show Distance", true)
+    
+    settingsSection:Toggle("tracker_show_item_dots", "Show Item Dots", true, function(state)
+        tracker.showItemDots = state
+    end)
+    
+    settingsSection:Toggle("tracker_show_entity_boxes", "Show Entity Boxes", true, function(state)
+        tracker.showEntityBoxes = state
+    end)
     
     settingsSection:SliderInt("tracker_dot_size", "Item Dot Size", 4, 20, 8, function(value)
         CONFIG.ITEM_DOT_SIZE = value
